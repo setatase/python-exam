@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Python3 データ分析試験 模擬問題集</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #232736;
+    --border: #2e3248;
+    --accent: #6c8aff;
+    --accent2: #38d9a9;
+    --accent3: #ffa94d;
+    --warn: #ff6b6b;
+    --text: #e8eaf0;
+    --text2: #8892b0;
+    --text3: #ccd6f6;
+    --correct: #1a3a2e;
+    --correct-border: #38d9a9;
+    --wrong: #3a1a1a;
+    --wrong-border: #ff6b6b;
+    --code-bg: #141722;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', -apple-system, sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #1a1d27 0%, #12152a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 16px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .header-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text3);
+    letter-spacing: 0.03em;
+  }
+
+  .header-sub {
+    font-size: 11px;
+    color: var(--text2);
+  }
+
+  /* progress bar */
+  .progress-wrap {
+    background: var(--border);
+    border-radius: 4px;
+    height: 6px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 4px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text2);
+    margin-top: 5px;
+  }
+
+  /* ── TABS ── */
+  .tab-wrap {
+    overflow-x: auto;
+    padding: 0 16px;
+    margin: 16px 0 0;
+    scrollbar-width: none;
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tab-wrap::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    flex-shrink: 0;
+    padding: 10px 14px;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text2);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+
+  .tab-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .tab-btn .badge {
+    display: inline-block;
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 1px 6px;
+    font-size: 10px;
+    margin-left: 4px;
+    color: var(--text2);
+  }
+
+  /* ── MAIN ── */
+  main { padding: 16px; }
+
+  .section-panel { display: none; }
+  .section-panel.active { display: block; }
+
+  /* ── CATEGORY HEADER ── */
+  .cat-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 24px 0 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cat-header:first-child { margin-top: 0; }
+
+  .cat-chip {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 3px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+  }
+
+  .chip-numpy  { background: #1a2a4a; color: #6c8aff; border: 1px solid #2e3a6a; }
+  .chip-pandas { background: #1a2a3a; color: #38d9a9; border: 1px solid #2e4a3a; }
+  .chip-mpl    { background: #2a2a1a; color: #ffa94d; border: 1px solid #4a3a1a; }
+  .chip-sklearn{ background: #2a1a2a; color: #da77f2; border: 1px solid #4a2a4a; }
+  .chip-basics { background: #1a1a1a; color: #adb5bd; border: 1px solid #3a3a3a; }
+  .chip-math   { background: #2a1a1a; color: #ff6b6b; border: 1px solid #4a2a2a; }
+
+  .cat-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text3);
+  }
+
+  .cat-ratio {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--text2);
+  }
+
+  /* ── QUESTION CARD ── */
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 14px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .q-card.answered-correct { border-color: var(--correct-border); }
+  .q-card.answered-wrong   { border-color: var(--warn); }
+
+  .q-head {
+    padding: 14px 16px 12px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .q-num {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text2);
+    background: var(--surface2);
+    border-radius: 6px;
+    padding: 2px 7px;
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+
+  .q-text {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--text);
+    flex: 1;
+  }
+
+  /* code block inside question */
+  .q-code {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin: 10px 0 0;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 12.5px;
+    line-height: 1.6;
+    overflow-x: auto;
+    color: #a8d0f0;
+    white-space: pre;
+  }
+
+  .kw { color: #c792ea; }
+  .fn { color: #82aaff; }
+  .st { color: #c3e88d; }
+  .cm { color: #546e7a; font-style: italic; }
+  .nm { color: #f78c6c; }
+  .op { color: #89ddff; }
+
+  /* choices */
+  .q-choices {
+    padding: 0 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .choice-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 13px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-size: 13px;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s;
+    width: 100%;
+    line-height: 1.55;
+  }
+
+  .choice-btn:active { transform: scale(0.99); }
+
+  .choice-btn:not(.locked):hover {
+    border-color: var(--accent);
+    background: #1e2235;
+  }
+
+  .choice-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    background: #1a2040;
+    border-radius: 4px;
+    padding: 1px 6px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .choice-btn.correct {
+    background: var(--correct);
+    border-color: var(--correct-border);
+  }
+
+  .choice-btn.correct .choice-label { color: var(--accent2); background: #0a2a20; }
+
+  .choice-btn.wrong {
+    background: var(--wrong);
+    border-color: var(--warn);
+  }
+
+  .choice-btn.wrong .choice-label { color: var(--warn); background: #2a0a0a; }
+
+  .choice-btn.missed {
+    background: var(--correct);
+    border-color: var(--correct-border);
+    opacity: 0.6;
+  }
+
+  .choice-btn.locked { cursor: default; }
+
+  /* explanation */
+  .explanation {
+    display: none;
+    padding: 14px 16px;
+    border-top: 1px solid var(--border);
+    background: #13161f;
+  }
+
+  .explanation.show { display: block; }
+
+  .exp-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--accent2);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  .exp-text {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.7;
+  }
+
+  .exp-text strong { color: var(--text3); }
+
+  .exp-code {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    margin-top: 10px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 12px;
+    color: #a8d0f0;
+    overflow-x: auto;
+    white-space: pre;
+    line-height: 1.6;
+  }
+
+  /* ── SCORE PANEL ── */
+  #score-panel {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 20px;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  .score-num {
+    font-size: 52px;
+    font-weight: 900;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .score-denom {
+    font-size: 20px;
+    color: var(--text2);
+    margin-bottom: 6px;
+  }
+
+  .score-pct {
+    font-size: 14px;
+    color: var(--text2);
+    margin-bottom: 18px;
+  }
+
+  .score-verdict {
+    font-size: 15px;
+    font-weight: 700;
+    padding: 8px 20px;
+    border-radius: 20px;
+    display: inline-block;
+    margin-bottom: 16px;
+  }
+
+  .verdict-pass { background: var(--correct); color: var(--accent2); border: 1px solid var(--correct-border); }
+  .verdict-fail { background: var(--wrong); color: var(--warn); border: 1px solid var(--warn); }
+
+  .reset-btn {
+    display: block;
+    width: 100%;
+    padding: 13px;
+    background: linear-gradient(135deg, var(--accent), #4a6adf);
+    border: none;
+    border-radius: var(--radius-sm);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: opacity 0.2s;
+  }
+
+  .reset-btn:active { opacity: 0.85; }
+
+  /* ── OVERVIEW TAB ── */
+  .overview-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .ov-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 14px;
+  }
+
+  .ov-label {
+    font-size: 11px;
+    color: var(--text2);
+    margin-bottom: 6px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .ov-value {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text3);
+  }
+
+  .ov-sub {
+    font-size: 11px;
+    color: var(--text2);
+    margin-top: 2px;
+  }
+
+  .range-table {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .range-table table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .range-table th {
+    background: var(--surface2);
+    padding: 10px 14px;
+    text-align: left;
+    color: var(--text2);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .range-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    vertical-align: middle;
+  }
+
+  .range-table tr:last-child td { border-bottom: none; }
+
+  .pct-bar-wrap {
+    background: var(--border);
+    border-radius: 3px;
+    height: 5px;
+    margin-top: 5px;
+  }
+
+  .pct-bar {
+    height: 100%;
+    border-radius: 3px;
+  }
+
+  .tip-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius-sm);
+    padding: 13px 14px;
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 12px;
+    line-height: 1.65;
+  }
+
+  .tip-box strong { color: var(--text3); }
+
+  /* ── RESPONSIVE ── */
+  @media (min-width: 600px) {
+    main { max-width: 680px; margin: 0 auto; }
+    header .inner { max-width: 680px; margin: 0 auto; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="logo-icon">🐍</div>
+    <div>
+      <div class="header-title">Python3 データ分析試験</div>
+      <div class="header-sub">模擬問題＆解説集 — 40問構成</div>
+    </div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+  <div class="progress-label">
+    <span id="progressText">0 / 40 問 回答済み</span>
+    <span id="correctText">正解 0 問</span>
+  </div>
+</header>
+
+<div class="tab-wrap" id="tabWrap">
+  <button class="tab-btn active" onclick="switchTab('all',this)">すべて<span class="badge">40</span></button>
+  <button class="tab-btn" onclick="switchTab('basics',this)">Python基礎<span class="badge">5</span></button>
+  <button class="tab-btn" onclick="switchTab('math',this)">数学基礎<span class="badge">3</span></button>
+  <button class="tab-btn" onclick="switchTab('numpy',this)">NumPy<span class="badge">8</span></button>
+  <button class="tab-btn" onclick="switchTab('pandas',this)">pandas<span class="badge">10</span></button>
+  <button class="tab-btn" onclick="switchTab('mpl',this)">Matplotlib<span class="badge">6</span></button>
+  <button class="tab-btn" onclick="switchTab('sklearn',this)">scikit-learn<span class="badge">8</span></button>
+</div>
+
+<main>
+  <!-- ══ SCORE PANEL ══ -->
+  <div id="score-panel">
+    <div class="score-num" id="scoreNum">0</div>
+    <div class="score-denom">/ <span id="totalNum">40</span> 問</div>
+    <div class="score-pct" id="scorePct">正答率 0%（合格ライン 70%）</div>
+    <div class="score-verdict" id="scoreVerdict"></div>
+    <button class="reset-btn" onclick="resetAll()">🔄 もう一度挑戦する</button>
+  </div>
+
+  <!-- ══ QUESTIONS ══ -->
+  <div id="questionsContainer"></div>
+</main>
+
+<script>
+// ════════════════════════════════════════════
+// QUESTION DATA
+// ════════════════════════════════════════════
+const questions = [
+// ── Python基礎 (5問) ──────────────────────────
+{
+  id:1, cat:'basics', catLabel:'Python基礎', chipClass:'chip-basics',
+  text:'Pythonの特徴として正しいものはどれか。',
+  choices:['コンパイルが必要なコンパイル型言語である','Webアプリのフロントエンドでデファクトスタンダードになっている','インデントによってブロック構造を表現する','変数宣言が必須である'],
+  answer:2,
+  exp:'Pythonはインデント（字下げ）でブロック構造を表現する<strong>インタプリタ型言語</strong>です。コンパイル不要で、変数宣言も不要です。Webフロントエンドは主にJavaScriptが担います。'
+},
+{
+  id:2, cat:'basics', catLabel:'Python基礎', chipClass:'chip-basics',
+  text:'以下のコードの出力として正しいものはどれか。\n<code>x = [1, 2, 3, 4, 5]\nprint(x[1:4])</code>',
+  isCode: true,
+  code:`x = [1, 2, 3, 4, 5]
+print(x[1:4])`,
+  choices:['[1, 2, 3]','[2, 3, 4]','[2, 3, 4, 5]','[1, 2, 3, 4]'],
+  answer:1,
+  exp:'Pythonのスライス <strong>x[start:end]</strong> は start から end-1 のインデックスを取り出します。x[1:4] はインデックス 1,2,3 → <strong>[2, 3, 4]</strong> です。'
+},
+{
+  id:3, cat:'basics', catLabel:'Python基礎', chipClass:'chip-basics',
+  text:'リスト内包表記として正しいものはどれか。0〜9の偶数のリストを生成したい。',
+  choices:['[i for i in range(10) if i % 2 != 0]','(i for i in range(10) if i % 2 == 0)','[i for i in range(10) if i % 2 == 0]','{i for i in range(10) if i % 2 == 0}'],
+  answer:2,
+  exp:'<strong>リスト内包表記</strong>は [] を使います。条件に <code>i % 2 == 0</code> で偶数を絞り込みます。() はジェネレータ式、{} はセット内包表記になります。'
+},
+{
+  id:4, cat:'basics', catLabel:'Python基礎', chipClass:'chip-basics',
+  text:'辞書（dict）の操作について正しいものはどれか。',
+  choices:['d.keys() はリストを返す','d.get("key") は存在しないキーでも KeyError を発生させない','辞書はインデックスでアクセスできる','辞書の要素は順序を持たない（Python 3.7以降）'],
+  answer:1,
+  exp:'<strong>dict.get(key)</strong> は存在しないキーに対して KeyError ではなく <code>None</code>（または指定したデフォルト値）を返します。Python 3.7以降、辞書は挿入順を保持します。d.keys() は <code>dict_keys</code> オブジェクトを返します。'
+},
+{
+  id:5, cat:'basics', catLabel:'Python基礎', chipClass:'chip-basics',
+  text:'Jupyter Notebook に関する説明として正しいものはどれか。',
+  choices:['コードセルは必ず上から順に実行しなければならない','マークダウンセルでドキュメントを記述できる','Pythonのみ実行可能である','セルを実行するとカーネルが自動終了する'],
+  answer:1,
+  exp:'Jupyter Notebook の<strong>マークダウンセル</strong>では、見出し・箇条書き・数式（LaTeX）などのドキュメントを記述できます。コードセルは任意の順序で実行でき（ただし推奨はしない）、Rなど他言語カーネルも利用可能です。'
+},
+
+// ── 数学基礎 (3問) ───────────────────────────
+{
+  id:6, cat:'math', catLabel:'数学基礎', chipClass:'chip-math',
+  text:'平均値・中央値・最頻値のうち、外れ値（異常値）の影響を最も受けやすい統計量はどれか。',
+  choices:['平均値','中央値','最頻値','標準偏差'],
+  answer:0,
+  exp:'<strong>平均値</strong>は全データの総和をデータ数で割るため、外れ値が1つあるだけで大きく引っ張られます。中央値（中央の値）・最頻値（最も多い値）は外れ値の影響を受けにくいため、外れ値が多いデータでは中央値が推奨されます。'
+},
+{
+  id:7, cat:'math', catLabel:'数学基礎', chipClass:'chip-math',
+  text:'行列 A（2×3）と行列 B（3×4）の積 AB の形状として正しいものはどれか。',
+  choices:['2×4','3×3','2×3','3×4'],
+  answer:0,
+  exp:'行列の積 AB は、A が (m×k)、B が (k×n) のとき、結果は <strong>(m×n)</strong> になります。A=(2×3)、B=(3×4) なので積は <strong>2×4</strong> です。内側の次元（3）が一致している必要があります。'
+},
+{
+  id:8, cat:'math', catLabel:'数学基礎', chipClass:'chip-math',
+  text:'機械学習における「過学習（Overfitting）」の説明として正しいものはどれか。',
+  choices:['訓練データにもテストデータにも誤差が大きい状態','訓練データの誤差が小さいがテストデータの誤差が大きい状態','訓練データの誤差が大きいがテストデータの誤差が小さい状態','訓練データとテストデータの両方で誤差が小さい状態'],
+  answer:1,
+  exp:'<strong>過学習</strong>は、モデルが訓練データを「丸暗記」してしまい、未知のテストデータへの汎化性能が落ちる状態です。訓練誤差は小さいがテスト誤差が大きい。対策として正則化・交差検証・データ拡張などがあります。'
+},
+
+// ── NumPy (8問) ──────────────────────────────
+{
+  id:9, cat:'numpy', catLabel:'NumPy', chipClass:'chip-numpy',
+  text:'NumPy 配列を生成するコードとして正しいものはどれか。1〜9 の数値を 3×3 の2次元配列にしたい。',
+  choices:['np.array([[1,2,3],[4,5,6],[7,8,9]])','np.arange(1,10).reshape(3,3)','両方正しい','両方誤り'],
+  answer:2,
+  exp:'<strong>np.array()</strong> に2次元リストを渡す方法と、<strong>np.arange(1,10).reshape(3,3)</strong> で1次元配列を生成してから形状変換する方法、どちらも正しく3×3配列を作れます。arange(1,10) は1以上10未満の整数を生成します。'
+},
+{
+  id:10, cat:'numpy', catLabel:'NumPy', chipClass:'chip-numpy',
+  text:'以下のコードの実行結果として正しいものはどれか。\n\nimport numpy as np\na = np.array([1,2,3,4,5])\nprint(a[a > 3])',
+  isCode: true,
+  code:`import numpy as np
+a = np.array([1,2,3,4,5])
+print(a[a > 3])`,
+  choices:['[3, 4, 5]','[4, 5]','[True, True]','エラーになる'],
+  answer:1,
+  exp:'<strong>ブールインデックス参照</strong>です。<code>a > 3</code> は <code>[False,False,False,True,True]</code> という真偽値配列を返し、それでインデックスすると True の位置の要素のみ取り出されます → <strong>[4, 5]</strong>'
+},
+{
+  id:11, cat:'numpy', catLabel:'NumPy', chipClass:'chip-numpy',
+  text:'NumPy のブロードキャストについて正しいものはどれか。',
+  choices:['形状が完全に一致しないと演算できない','次元数の少ない配列を自動的に拡張して演算できる','ブロードキャストは加算のみに適用される','ブロードキャストはメモリをコピーして実行される'],
+  answer:1,
+  exp:'<strong>ブロードキャスト</strong>とは、形状が異なる配列間でも、次元が1の軸を自動的に引き伸ばして演算できる仕組みです。例えば shape(3,3) の配列に shape(3,) を加算するとき、(3,) は (1,3) → (3,3) に拡張されます。実際にメモリをコピーするわけではありません。'
+},
+{
+  id:12, cat:'numpy', catLabel:'NumPy', chipClass:'chip-numpy',
+  text:'np.zeros((3,4)) が生成する配列の形状と内容として正しいものはどれか。',
+  choices:['3行4列、全要素が1','4行3列、全要素が0','3行4列、全要素が0','3行4列、ランダムな値'],
+  answer:2,
+  exp:'<strong>np.zeros(shape)</strong> は指定した形状の配列を 0.0（float64）で初期化します。np.zeros((3,4)) → 3行4列で全要素が 0 の配列です。全1は np.ones()、ランダムは np.random.rand() を使います。'
+},
+{
+  id:13, cat:'numpy', catLabel:'NumPy', chipClass:'chip-numpy',
+  text:'NumPy 配列の軸（axis）について、axis=0 の方向として正しいものはどれか（2次元配列の場合）。',
+  choices:['列方向（横方向）','行方向（縦方向）','対角方向','全要素'],
+  answer:1,
+  exp:'2次元配列では <strong>axis=0 が行方向（縦方向・列を貫く）</strong>、axis=1 が列方向（横方向・行を貫く）です。例えば np.sum(a, axis=0) は各列の合計を返し、np.sum(a, axis=1) は各行の合計を返します。'
+},
+{
+  id:14, cat:'numpy', catLabel:'NumPy', chipClass:'chip-numpy',
+  text:'np.dot(A, B) と A @ B の関係として正しいものはどれか。',
+  choices:['np.dot は要素積、@ は行列積','2次元配列では同じ行列積を計算する','np.dot は使用非推奨である','@ は Python 2 からサポートされている'],
+  answer:1,
+  exp:'<strong>np.dot(A, B)</strong> と <strong>A @ B</strong> は2次元配列（行列）に対しては同じ行列積を計算します。@ 演算子は Python 3.5 / NumPy 1.10 以降で導入されたより読みやすい記法です。要素積（アダマール積）は * 演算子または np.multiply() です。'
+},
+{
+  id:15, cat:'numpy', catLabel:'NumPy', chipClass:'chip-numpy',
+  text:'配列の形状を変換する際に使う reshape() について、-1 を指定した場合の意味として正しいものはどれか。',
+  choices:['最後の次元を削除する','その次元のサイズを自動推定する','-1番目の要素から始める','エラーになる'],
+  answer:1,
+  exp:'reshape() で <strong>-1</strong> を指定した次元のサイズは、総要素数と他の次元から自動計算されます。例えば shape(12,) の配列に .reshape(3,-1) とすると → (3,4) になります。',
+  expCode:`a = np.arange(12)      # shape (12,)
+a.reshape(3, -1)       # shape (3, 4) — -1 は自動計算`
+},
+{
+  id:16, cat:'numpy', catLabel:'NumPy', chipClass:'chip-numpy',
+  text:'np.random.seed(42) を設定する目的として最も適切なものはどれか。',
+  choices:['乱数の品質を向上させる','乱数の生成速度を上げる','同じ乱数列を再現できるようにする','セキュリティを強化する'],
+  answer:2,
+  exp:'<strong>乱数シード</strong>を固定すると、同じコードを実行するたびに同じ乱数列が生成されます。実験の<strong>再現性</strong>を確保するためにシードを設定します。機械学習の評価実験でよく使われます。'
+},
+
+// ── pandas (10問) ─────────────────────────────
+{
+  id:17, cat:'pandas', catLabel:'pandas', chipClass:'chip-pandas',
+  text:'DataFrame の行をラベルで選択する正しい方法はどれか。',
+  choices:['df.iloc["row_label"]','df.loc["row_label"]','df["row_label"]','df.get("row_label")'],
+  answer:1,
+  exp:'<strong>df.loc[ラベル]</strong> はラベル（行名・列名）でアクセスします。<strong>df.iloc[整数]</strong> は位置（0始まりの整数）でアクセスします。df["列名"] は列のみ選択します。'
+},
+{
+  id:18, cat:'pandas', catLabel:'pandas', chipClass:'chip-pandas',
+  text:'欠損値（NaN）を確認するメソッドとして正しいものはどれか。',
+  choices:['df.isnan()','df.isnull() または df.isna()','df.null()','df.missing()'],
+  answer:1,
+  exp:'pandasでは <strong>df.isnull()</strong> または <strong>df.isna()</strong>（どちらも同じ）が欠損値の位置をTrueで返します。欠損数を確認するには <code>df.isnull().sum()</code> を使います。'
+},
+{
+  id:19, cat:'pandas', catLabel:'pandas', chipClass:'chip-pandas',
+  text:'DataFrame の欠損値を前の行の値で埋めるメソッドとして正しいものはどれか。',
+  choices:['df.fillna(method="ffill")','df.dropna(method="forward")','df.fillna(0)','df.interpolate()'],
+  answer:0,
+  exp:'<strong>fillna(method="ffill")</strong> は forward fill（前方補完）で直前の非NaN値で補完します。method="bfill" は後方補完。fillna(0) は定数補完。interpolate() は線形補間です。（新しいpandasでは ffill() メソッドも使えます）'
+},
+{
+  id:20, cat:'pandas', catLabel:'pandas', chipClass:'chip-pandas',
+  text:'DataFrame の groupby について正しいものはどれか。',
+  choices:['groupby のみで集計結果が得られる','groupby 後に sum()・mean() などを呼ぶことで集計する','groupby は文字列列にのみ使える','groupby の結果はリストで返される'],
+  answer:1,
+  exp:'<strong>groupby()</strong> はグループ化オブジェクトを返すだけで、<strong>sum()・mean()・count()</strong> などの集計関数を続けて呼ぶことで集計結果が得られます。例: <code>df.groupby("category")["value"].mean()</code>',
+  expCode:`df.groupby("category")["sales"].sum()
+df.groupby(["year","month"])["value"].agg(["mean","std"])`
+},
+{
+  id:21, cat:'pandas', catLabel:'pandas', chipClass:'chip-pandas',
+  text:'2つの DataFrame を主キー（キー列）で結合する際に使うメソッドはどれか。',
+  choices:['pd.concat([df1, df2])','df1.merge(df2, on="key")','df1.join(df2)','pd.combine(df1, df2)'],
+  answer:1,
+  exp:'<strong>df.merge()</strong> は SQL の JOIN に相当し、指定したキー列で行を照合して結合します。<code>how="left"</code>、<code>how="inner"</code> などで結合方法を選べます。<strong>pd.concat()</strong> は行・列方向に単純に連結します。'
+},
+{
+  id:22, cat:'pandas', catLabel:'pandas', chipClass:'chip-pandas',
+  text:'DataFrame の列のデータ型を変換するメソッドはどれか。',
+  choices:['df["col"].convert(int)','df["col"].astype(int)','df["col"].cast(int)','df["col"].dtype = int'],
+  answer:1,
+  exp:'<strong>astype()</strong> はSeriesやDataFrameの型を変換します。<code>df["col"].astype(float)</code>、<code>df["col"].astype(str)</code> のように使います。変換できない値がある場合は ValueError になります。'
+},
+{
+  id:23, cat:'pandas', catLabel:'pandas', chipClass:'chip-pandas',
+  text:'df.describe() が返す統計量に含まれないものはどれか。',
+  choices:['平均値（mean）','中央値（50%）','最頻値（mode）','標準偏差（std）'],
+  answer:2,
+  exp:'<strong>describe()</strong> が返すのは count・mean・std・min・25%・50%（中央値）・75%・max の8つです。<strong>最頻値（mode）</strong>は含まれません。最頻値は <code>df["col"].mode()</code> で取得できます。'
+},
+{
+  id:24, cat:'pandas', catLabel:'pandas', chipClass:'chip-pandas',
+  text:'pivot_table() と groupby() の主な違いとして正しいものはどれか。',
+  choices:['pivot_table は集計できない','pivot_table は行・列・値を指定してクロス集計表を作れる','groupby の方が高速である','両者に機能的な違いはない'],
+  answer:1,
+  exp:'<strong>pivot_table()</strong> は行（index）・列（columns）・値（values）・集計関数（aggfunc）を指定してクロス集計表（ピボットテーブル）を生成します。groupby はグループ別の集計に向き、pivot_table は二次元のクロス集計に向いています。'
+},
+{
+  id:25, cat:'pandas', catLabel:'pandas', chipClass:'chip-pandas',
+  text:'CSV ファイルを読み込む関数と、読み込んだデータの先頭5行を確認するメソッドの組み合わせとして正しいものはどれか。',
+  choices:['pd.read_csv() と df.tail()','pd.load_csv() と df.head()','pd.read_csv() と df.head()','pd.open_csv() と df.first(5)'],
+  answer:2,
+  exp:'<strong>pd.read_csv("ファイル名")</strong> でCSVを読み込み、<strong>df.head()</strong> でデフォルト5行（引数で変更可）を表示します。tail() は末尾n行、info() はデータ型と欠損情報、describe() は統計量を表示します。'
+},
+{
+  id:26, cat:'pandas', catLabel:'pandas', chipClass:'chip-pandas',
+  text:'文字列列の操作に使うアクセサとして正しいものはどれか。',
+  choices:['df["col"].text.upper()','df["col"].str.upper()','df["col"].string.upper()','df["col"].upper()'],
+  answer:1,
+  exp:'pandasでは <strong>.str アクセサ</strong>を使ってSeriesの各文字列に操作を適用します。<code>df["col"].str.upper()</code>、<code>df["col"].str.contains("pattern")</code>、<code>df["col"].str.replace("a","b")</code> などが使えます。'
+},
+
+// ── Matplotlib (6問) ─────────────────────────
+{
+  id:27, cat:'mpl', catLabel:'Matplotlib', chipClass:'chip-mpl',
+  text:'Matplotlib でグラフを描画する際の基本的な手順として正しいものはどれか。',
+  choices:['plt.show() → plt.plot() の順で呼ぶ','plt.plot() でデータをプロットし、plt.show() で表示する','plt.figure() は必須である','plt.draw() でないと表示できない'],
+  answer:1,
+  exp:'基本手順は <strong>plt.plot(x, y)</strong> でデータをプロットし、<strong>plt.show()</strong> で画面に表示します。plt.figure() はオプションで省略可能です。Jupyter Notebook では %matplotlib inline マジックコマンドで自動表示されます。'
+},
+{
+  id:28, cat:'mpl', catLabel:'Matplotlib', chipClass:'chip-mpl',
+  text:'ヒストグラムを描画するメソッドはどれか。',
+  choices:['plt.bar()','plt.hist()','plt.scatter()','plt.histo()'],
+  answer:1,
+  exp:'<strong>plt.hist(data, bins=20)</strong> でヒストグラムを描きます。plt.bar() は棒グラフ、plt.scatter() は散布図、plt.plot() は折れ線グラフ、plt.pie() は円グラフです。'
+},
+{
+  id:29, cat:'mpl', catLabel:'Matplotlib', chipClass:'chip-mpl',
+  text:'Figure の中に複数のサブプロット（Axes）を配置する際に使う関数はどれか。',
+  choices:['plt.axes(2,3)','plt.subplot(rows, cols, index) または plt.subplots(rows, cols)','plt.multiplot(2,3)','plt.grid(2,3)'],
+  answer:1,
+  exp:'<strong>plt.subplot(行数, 列数, 番号)</strong> または <strong>fig, axes = plt.subplots(行数, 列数)</strong> で複数グラフを並べます。subplots() はFigureとAxesオブジェクトを同時に返すオブジェクト指向スタイルで推奨されます。'
+},
+{
+  id:30, cat:'mpl', catLabel:'Matplotlib', chipClass:'chip-mpl',
+  text:'グラフの軸ラベルとタイトルを設定する正しいコードはどれか（オブジェクト指向スタイル）。',
+  choices:['ax.xlabel("x軸"); ax.title("タイトル")','ax.set_xlabel("x軸"); ax.set_title("タイトル")','ax.label_x("x軸"); ax.add_title("タイトル")','plt.xlabel() のみ使える'],
+  answer:1,
+  exp:'Axesオブジェクト（ax）では <strong>ax.set_xlabel()</strong>・<strong>ax.set_ylabel()</strong>・<strong>ax.set_title()</strong> を使います。plt（pyplot）スタイルでは plt.xlabel()・plt.title() も使えます。オブジェクト指向スタイルが複数サブプロット時に明示的です。'
+},
+{
+  id:31, cat:'mpl', catLabel:'Matplotlib', chipClass:'chip-mpl',
+  text:'散布図を描くためのメソッドはどれか。',
+  choices:['plt.line(x, y)','plt.scatter(x, y)','plt.dots(x, y)','plt.point(x, y)'],
+  answer:1,
+  exp:'<strong>plt.scatter(x, y)</strong> または <strong>ax.scatter(x, y)</strong> で散布図を描きます。引数 <code>c=</code> で色、<code>s=</code> でサイズ、<code>alpha=</code> で透明度を指定できます。2変数の相関関係の可視化に使います。'
+},
+{
+  id:32, cat:'mpl', catLabel:'Matplotlib', chipClass:'chip-mpl',
+  text:'グラフに凡例（legend）を表示するコードとして正しいものはどれか。',
+  choices:['plt.legend() を呼ぶ、または plot() に label= を指定して plt.legend() を呼ぶ','plt.label() を呼ぶ','plt.info() を呼ぶ','legend は自動で表示される'],
+  answer:0,
+  exp:'<strong>plt.plot(x, y, label="系列名")</strong> のように各プロットに label を指定し、最後に <strong>plt.legend()</strong> を呼ぶことで凡例が表示されます。loc パラメータで位置を指定できます（例: loc="upper right"）。'
+},
+
+// ── scikit-learn (8問) ────────────────────────
+{
+  id:33, cat:'sklearn', catLabel:'scikit-learn', chipClass:'chip-sklearn',
+  text:'scikit-learn でモデルを学習させるための統一インターフェースはどれか。',
+  choices:['model.train(X, y)','model.fit(X, y)','model.learn(X, y)','model.run(X, y)'],
+  answer:1,
+  exp:'scikit-learnの全モデルは <strong>fit(X, y)</strong> で学習し、<strong>predict(X)</strong> で予測するという統一インターフェースを持ちます。前処理では <strong>fit_transform(X)</strong> も使います。この一貫した設計がscikit-learnの大きな特徴です。'
+},
+{
+  id:34, cat:'sklearn', catLabel:'scikit-learn', chipClass:'chip-sklearn',
+  text:'データをトレーニングセットとテストセットに分割する関数はどれか。',
+  choices:['sklearn.model_selection.split_data()','sklearn.model_selection.train_test_split()','sklearn.utils.split()','sklearn.preprocessing.DataSplit()'],
+  answer:1,
+  exp:'<strong>train_test_split(X, y, test_size=0.2, random_state=42)</strong> でデータを分割します。test_size は割合または絶対数で指定。random_state で再現性を確保します。\n\nfrom sklearn.model_selection import train_test_split'
+},
+{
+  id:35, cat:'sklearn', catLabel:'scikit-learn', chipClass:'chip-sklearn',
+  text:'StandardScaler の fit_transform() の動作として正しいものはどれか。',
+  choices:['各特徴量を 0〜1 の範囲に変換する','各特徴量の平均を0、標準偏差を1に標準化する','外れ値を除去する','カテゴリ変数を数値に変換する'],
+  answer:1,
+  exp:'<strong>StandardScaler</strong> は平均0・標準偏差1に標準化（Zスコア変換）します。0〜1正規化は MinMaxScaler です。重要な注意点：<strong>scaler.fit() は訓練データにのみ適用</strong>し、テストデータには transform() だけを適用してリークを防ぎます。'
+},
+{
+  id:36, cat:'sklearn', catLabel:'scikit-learn', chipClass:'chip-sklearn',
+  text:'分類問題の評価指標について、再現率（Recall）の説明として正しいものはどれか。',
+  choices:['正例と予測したうちの本当の正例の割合','実際の正例のうちモデルが正例と予測した割合','全データのうち正解した割合','正例・負例を合わせた調和平均'],
+  answer:1,
+  exp:'<strong>再現率（Recall）= TP / (TP + FN)</strong>。実際の正例をどれだけ漏らさず拾えたかを示します。適合率（Precision）は TP/(TP+FP)。どちらも重要でF1スコアは両者の調和平均です。病気の検出など「見逃し」が重要な場合は再現率を重視します。'
+},
+{
+  id:37, cat:'sklearn', catLabel:'scikit-learn', chipClass:'chip-sklearn',
+  text:'欠損値を平均値で補完する際に使う scikit-learn のクラスはどれか。',
+  choices:['sklearn.impute.MeanImputer()','sklearn.impute.SimpleImputer(strategy="mean")','sklearn.preprocessing.FillNA(strategy="mean")','sklearn.impute.Imputer(method="mean")'],
+  answer:1,
+  exp:'<strong>SimpleImputer(strategy="mean")</strong> で欠損値を平均値で補完します。strategy には "median"（中央値）、"most_frequent"（最頻値）、"constant"（定数）も指定できます。',
+  expCode:`from sklearn.impute import SimpleImputer
+imp = SimpleImputer(strategy="mean")
+X_filled = imp.fit_transform(X)`
+},
+{
+  id:38, cat:'sklearn', catLabel:'scikit-learn', chipClass:'chip-sklearn',
+  text:'交差検証（Cross-Validation）の目的として最も適切なものはどれか。',
+  choices:['計算速度を上げるため','データ分割のランダム性に依存しない安定した評価を得るため','モデルを並列で学習するため','過学習を完全になくすため'],
+  answer:1,
+  exp:'<strong>交差検証</strong>はデータをk分割し、k回の学習・評価を繰り返して平均スコアを得ます。1回の分割では偶然の影響を受けるため、より安定した汎化性能の推定が可能になります。<code>cross_val_score(model, X, y, cv=5)</code> で実行できます。'
+},
+{
+  id:39, cat:'sklearn', catLabel:'scikit-learn', chipClass:'chip-sklearn',
+  text:'ランダムフォレスト（Random Forest）の説明として正しいものはどれか。',
+  choices:['1本の決定木を使う手法','複数の決定木の予測を組み合わせるアンサンブル手法','ニューラルネットワークの一種','線形回帰を改良した手法'],
+  answer:1,
+  exp:'<strong>ランダムフォレスト</strong>はバギング（Bootstrap Aggregating）によって多数の決定木を学習し、その予測を多数決（分類）または平均（回帰）で統合するアンサンブル学習です。単一の決定木より過学習しにくく安定した性能が得られます。'
+},
+{
+  id:40, cat:'sklearn', catLabel:'scikit-learn', chipClass:'chip-sklearn',
+  text:'GridSearchCV を使う目的として正しいものはどれか。',
+  choices:['グリッド状のグラフを描画する','ハイパーパラメータの最適な組み合わせを探索する','交差検証の代わりに使う','特徴量選択を自動で行う'],
+  answer:1,
+  exp:'<strong>GridSearchCV</strong> は指定したハイパーパラメータの候補すべてを交差検証で評価し、最良の組み合わせを自動で選択します。計算コストが高い場合は候補をランダムにサンプリングする <strong>RandomizedSearchCV</strong> が代替として使われます。',
+  expCode:`from sklearn.model_selection import GridSearchCV
+params = {"n_estimators": [50,100,200], "max_depth": [3,5,None]}
+gs = GridSearchCV(RandomForestClassifier(), params, cv=5)
+gs.fit(X_train, y_train)
+print(gs.best_params_)`
+}
+];
+
+// ════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════
+let state = {}; // {qId: chosenIndex}
+
+function initState() {
+  state = {};
+  updateProgress();
+}
+
+// ════════════════════════════════════════════
+// RENDER
+// ════════════════════════════════════════════
+const catOrder = [
+  {key:'basics', label:'Python基礎', chipClass:'chip-basics', ratio:'Python基礎・環境構築'},
+  {key:'math',   label:'数学基礎',   chipClass:'chip-math',   ratio:'数式・統計・線形代数'},
+  {key:'numpy',  label:'NumPy',      chipClass:'chip-numpy',  ratio:'ライブラリ実践 (27/40問)'},
+  {key:'pandas', label:'pandas',     chipClass:'chip-pandas', ratio:'ライブラリ実践'},
+  {key:'mpl',    label:'Matplotlib', chipClass:'chip-mpl',    ratio:'ライブラリ実践'},
+  {key:'sklearn',label:'scikit-learn',chipClass:'chip-sklearn',ratio:'ライブラリ実践'},
+];
+
+let currentTab = 'all';
+
+function buildQuestionHTML(q, showCatHeader) {
+  const answered = state[q.id] !== undefined;
+  const chosen   = state[q.id];
+  const isCorrect = chosen === q.answer;
+
+  let cardClass = 'q-card';
+  if (answered) cardClass += isCorrect ? ' answered-correct' : ' answered-wrong';
+
+  let codeBlock = '';
+  if (q.isCode) {
+    codeBlock = `<div class="q-code">${escapeHtml(q.code)}</div>`;
+  }
+
+  const letters = ['A','B','C','D'];
+  let choicesHTML = q.choices.map((ch, i) => {
+    let cls = 'choice-btn';
+    if (answered) {
+      cls += ' locked';
+      if (i === q.answer) cls += ' correct';
+      else if (i === chosen) cls += ' wrong';
+    }
+    return `<button class="${cls}" onclick="answer(${q.id}, ${i})" ${answered?'disabled':''}>
+      <span class="choice-label">${letters[i]}</span>
+      <span>${ch}</span>
+    </button>`;
+  }).join('');
+
+  let expHTML = '';
+  if (answered) {
+    let expCode = q.expCode ? `<div class="exp-code">${escapeHtml(q.expCode)}</div>` : '';
+    expHTML = `<div class="explanation show">
+      <div class="exp-label">${isCorrect ? '✅ 正解！解説' : '❌ 不正解。解説'}</div>
+      <div class="exp-text">${q.exp}</div>
+      ${expCode}
+    </div>`;
+  }
+
+  return `<div class="${cardClass}" id="q${q.id}">
+    <div class="q-head">
+      <span class="q-num">Q${q.id}</span>
+      <div class="q-text">${q.text}${codeBlock}</div>
+    </div>
+    <div class="q-choices">${choicesHTML}</div>
+    ${expHTML}
+  </div>`;
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function renderAll() {
+  const container = document.getElementById('questionsContainer');
+  let html = '';
+  let lastCat = null;
+
+  const qs = currentTab === 'all' ? questions : questions.filter(q => q.cat === currentTab);
+
+  catOrder.forEach(cat => {
+    const catQs = qs.filter(q => q.cat === cat.key);
+    if (catQs.length === 0) return;
+
+    html += `<div class="cat-header">
+      <span class="cat-chip ${cat.chipClass}">${cat.label}</span>
+      <span class="cat-title">${cat.label}</span>
+      <span class="cat-ratio">${cat.ratio}</span>
+    </div>`;
+
+    catQs.forEach(q => {
+      html += buildQuestionHTML(q, false);
+    });
+  });
+
+  container.innerHTML = html;
+  updateProgress();
+  checkComplete();
+}
+
+// ════════════════════════════════════════════
+// INTERACTION
+// ════════════════════════════════════════════
+function answer(qId, choiceIdx) {
+  if (state[qId] !== undefined) return;
+  state[qId] = choiceIdx;
+
+  // Re-render just that card
+  const q = questions.find(q => q.id === qId);
+  const card = document.getElementById('q' + qId);
+  if (!card) return;
+
+  const answered = true;
+  const isCorrect = choiceIdx === q.answer;
+
+  card.className = 'q-card ' + (isCorrect ? 'answered-correct' : 'answered-wrong');
+
+  // Update choices
+  const letters = ['A','B','C','D'];
+  const buttons = card.querySelectorAll('.choice-btn');
+  buttons.forEach((btn, i) => {
+    btn.classList.add('locked');
+    btn.disabled = true;
+    if (i === q.answer) btn.classList.add('correct');
+    else if (i === choiceIdx) btn.classList.add('wrong');
+  });
+
+  // Add explanation
+  let expCode = q.expCode ? `<div class="exp-code">${escapeHtml(q.expCode)}</div>` : '';
+  const expDiv = document.createElement('div');
+  expDiv.className = 'explanation show';
+  expDiv.innerHTML = `<div class="exp-label">${isCorrect ? '✅ 正解！解説' : '❌ 不正解。解説'}</div>
+    <div class="exp-text">${q.exp}</div>${expCode}`;
+  card.appendChild(expDiv);
+
+  updateProgress();
+  checkComplete();
+}
+
+function updateProgress() {
+  const total = questions.length;
+  const answered = Object.keys(state).length;
+  const correct = questions.filter(q => state[q.id] === q.answer).length;
+  const pct = (answered / total * 100).toFixed(0);
+
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${answered} / ${total} 問 回答済み`;
+  document.getElementById('correctText').textContent = `正解 ${correct} 問`;
+}
+
+function checkComplete() {
+  const total = questions.length;
+  const answered = Object.keys(state).length;
+  if (answered < total) return;
+
+  const correct = questions.filter(q => state[q.id] === q.answer).length;
+  const pct = (correct / total * 100).toFixed(1);
+  const pass = correct / total >= 0.7;
+
+  document.getElementById('scoreNum').textContent = correct;
+  document.getElementById('scorePct').textContent = `正答率 ${pct}%（合格ライン 70%）`;
+  const verdict = document.getElementById('scoreVerdict');
+  verdict.textContent = pass ? '🎉 合格ライン達成！' : '📚 もう少し！ 70%を目指そう';
+  verdict.className = 'score-verdict ' + (pass ? 'verdict-pass' : 'verdict-fail');
+
+  const panel = document.getElementById('score-panel');
+  panel.style.display = 'block';
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function resetAll() {
+  initState();
+  renderAll();
+  document.getElementById('score-panel').style.display = 'none';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function switchTab(tab, btn) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderAll();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════
+initState();
+renderAll();
+</script>
+</body>
+</html>
